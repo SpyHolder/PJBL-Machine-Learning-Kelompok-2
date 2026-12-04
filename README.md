@@ -11,7 +11,7 @@
 
 ---
 
-### Identitas Proyek & Tim (Kelompok 2)
+### Identitas Proyek & Tim (Kelas C — Kelompok 2)
 
 * **Dosen Pengampu**: Marisha Pertiwi, S.Tr.Kom., M.Kom.
 * **Metode Utama**: Klasifikasi — **Multinomial Logistic Regression**
@@ -19,10 +19,10 @@
 
 | No | Nama Anggota | NIM | Peran Utama |
 | :-: | :--- | :---: | :--- |
-| 1 | **Siti Muharramah** *(Ketua)* | `2401020116` | Ketua Kelompok & Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web |
+| 1 | **Siti Muharramah** *(Ketua)* | `2401020116` | Ketua Kelompok & Lead EDA, Landasan Teori & Laporan |
 | 2 | **Muhammad Agus Farhan Talib** | `2401020111` | Lead Pemodelan Logistic Regression & Hyperparameter Tuning |
 | 3 | **Ridho Ramadani E** | `2401020121` | Lead Data Cleaning, Seleksi Fitur & Preprocessing |
-| 4 | **Mohd Ikhsan Sadillah** | `2401020133` | Lead EDA, Landasan Teori, Interpretasi & Laporan |
+| 4 | **Mohd Ikhsan Sadillah** | `2401020133` | Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web |
 
 ---
 

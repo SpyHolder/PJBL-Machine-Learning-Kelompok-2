@@ -35,23 +35,23 @@
 
 ---
 
-### C. Anggota 3 — **Mohd Ikhsan Sadillah** (`2401020133`)
-**Peran:** Lead EDA, Landasan Teori & Laporan
+### C. Anggota 3 — **Siti Muharramah** (`2401020116`)
+**Peran:** Ketua Kelompok & Lead EDA, Landasan Teori & Laporan
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Merumuskan latar belakang, rumusan masalah, tujuan, dan landasan teori Multinomial Logistic Regression (fungsi Softmax, log-loss, asumsi multikolinearitas, hyperparameter), serta melakukan EDA lengkap (distribusi *class imbalance*, histogram fitur, heatmap korelasi Pearson, korelasi terhadap target `NSP`, dan deteksi outlier IQR). | Draf Bab 1–3 Laporan (Pendahuluan, Landasan Teori, & EDA) + catatan keputusan pra-pemrosesan | Terdeteksi outlier tinggi pada fitur klinis seperti `DP` dan `Variance` → dipertahankan dengan alasan medis karena menjadi sinyal kondisi *Pathologic*. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Menganalisis interpretasi koefisien fitur Logistic Regression per kelas (`Normal`, `Suspect`, `Pathologic`), menyusun & memfinalisasi Laporan Proyek lengkap (12–20 halaman, sitasi APA), serta melengkapi Lampiran B (Pernyataan Penggunaan AI) dan Lampiran C (Kontribusi). | Laporan Proyek Final PDF (12–20 halaman), Lampiran B & Lampiran C | Menjaga seluruh sitasi & angka sesuai eksperimen nyata → diverifikasi silang langsung dengan output `train_model.py`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), merumuskan latar belakang, rumusan masalah, tujuan, dan landasan teori Multinomial Logistic Regression (Softmax, log-loss, asumsi multikolinearitas), serta melakukan EDA lengkap (distribusi *class imbalance*, histogram fitur, heatmap korelasi Pearson, korelasi terhadap target `NSP`, dan deteksi outlier IQR). | Bukti submit Google Form Tahap 0, Draf Bab 1–3 Laporan (Pendahuluan, Landasan Teori, & EDA) + catatan keputusan pra-pemrosesan | Terdeteksi outlier tinggi pada fitur klinis seperti `DP` dan `Variance` → dipertahankan dengan alasan medis karena menjadi sinyal kondisi *Pathologic*. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Menganalisis interpretasi koefisien fitur Logistic Regression per kelas (`Normal`, `Suspect`, `Pathologic`), menyusun & memfinalisasi Laporan Proyek lengkap (12–20 halaman, sitasi APA), melengkapi Lampiran B (Pernyataan Penggunaan AI) dan Lampiran C (Kontribusi), serta mengoordinasikan pengumpulan paket `.zip` final ke LMS. | Laporan Proyek Final PDF (12–20 halaman), Lampiran B & C, serta bukti pengumpulan paket `.zip` LMS | Menjaga seluruh sitasi & angka sesuai eksperimen nyata → diverifikasi silang langsung dengan output `train_model.py`. | |
 
 ---
 
-### D. Anggota 4 — **Siti Muharramah** (`2401020116`)
-**Peran:** Ketua Kelompok & Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
+### D. Anggota 4 — **Mohd Ikhsan Sadillah** (`2401020133`)
+**Peran:** Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), merancang skema evaluasi klasifikasi untuk data tidak seimbang (Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC OvR, Confusion Matrix), mengimplementasikan 2 baseline pembanding (*DummyClassifier* & *DecisionTreeClassifier*), serta menyiapkan repo GitHub & backend `server.py`. | Bukti submit Google Form Tahap 0, skema evaluasi & baseline di `train_model.py`, serta repo GitHub | Akurasi saja tidak cukup pada kelas *imbalanced* (~8,2% *Pathologic*) → menambahkan Macro F1-Score & ROC-AUC One-vs-Rest sebagai metrik kunci. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Melaksanakan pengujian komparatif Logistic Regression vs 2 baseline pada `Data_Testing`, menganalisis **Kurva ROC-AUC**, **Learning Curve** (*overfitting/underfitting*), dan **Error Analysis** (*False Negative Pathologic*), mengintegrasikan visualisasi ke demo web (`web/index.html`, `web/script.js`), `README.md`, `requirements.txt`, serta mengoordinasikan pengumpulan paket `.zip` final ke LMS. | Tabel perbandingan baseline, analisis ROC-AUC & Learning Curve, demo web (`http://127.0.0.1:8080`), `README.md`, & paket `.zip` LMS | Sempat terjadi error *hover* pada grafik Chart.js v4 akibat penimpaan `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Merancang skema evaluasi klasifikasi untuk data tidak seimbang (Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC OvR, Confusion Matrix), mengimplementasikan 2 baseline pembanding (*DummyClassifier Most Frequent* & *DecisionTreeClassifier*), serta menyiapkan repositori GitHub & backend demo (`server.py`). | Skema evaluasi & 2 baseline di `train_model.py`, repositori GitHub, & prototype `server.py` | Akurasi saja tidak cukup pada kelas *imbalanced* (~8,2% *Pathologic*) → menambahkan Macro F1-Score & ROC-AUC One-vs-Rest sebagai metrik kunci. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Melaksanakan pengujian komparatif Logistic Regression vs 2 baseline pada `Data_Testing`, menganalisis **Kurva ROC-AUC**, **Learning Curve** (*overfitting/underfitting*), dan **Error Analysis** (*False Negative Pathologic*), serta mengintegrasikan seluruh visualisasi & demo prediksi ke antarmuka web (`web/index.html`, `web/script.js`), `README.md`, dan `requirements.txt`. | Tabel perbandingan baseline, analisis ROC-AUC & Learning Curve, demo web (`http://127.0.0.1:8080`), `README.md`, & `requirements.txt` | Sempat terjadi error *hover* pada grafik Chart.js v4 akibat penimpaan `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
 
 ---
 
@@ -60,8 +60,8 @@
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
 | 1 | Muhammad Agus Farhan Talib (`2401020111`) | Hadir | Hadir | 25% | `[1–5]` | |
 | 2 | Ridho Ramadani E (`2401020121`) | Hadir | Hadir | 25% | `[1–5]` | |
-| 3 | Mohd Ikhsan Sadillah (`2401020133`) | Hadir | Hadir | 25% | `[1–5]` | |
-| 4 | Siti Muharramah (`2401020116`) | Hadir | Hadir | 25% | `[1–5]` | |
+| 3 | Siti Muharramah (`2401020116`) *(Ketua)* | Hadir | Hadir | 25% | `[1–5]` | |
+| 4 | Mohd Ikhsan Sadillah (`2401020133`) | Hadir | Hadir | 25% | `[1–5]` | |
 | | **Total** | | | **100%** | | |
 
 *Pernyataan: Data log book dan kontribusi di atas kami isi dengan jujur dan dapat dipertanggungjawabkan.*
