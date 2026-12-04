@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTG — Klasifikasi Kesehatan Janin (Logistic Regression)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#F7F7F5',
+            ink: '#141413',
+            muted: '#5C5C57',
+            line: '#E4E4DF',
+            clinical: {
+              DEFAULT: '#0F5C5C',
+              dark: '#0B4646',
+              soft: '#EDF5F5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-screen flex flex-col selection:bg-clinical/15 selection:text-clinical-dark">
+
+  <!-- TOP INSTRUMENT BAR (NO GRADIENT SLOP, CRISP EDITORIAL HEADER) -->
+  <header class="bg-white border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight text-ink leading-tight">
+            Klasifikasi Kondisi Kesehatan Janin (CTG)
+          </h1>
+          <p class="text-sm text-muted mt-1">
+            Implementasi Multinomial Logistic Regression pada dataset Cardiotocography (UCI) — 9 fitur klinis detak jantung janin &amp; kontraksi rahim untuk memprediksi kelas <span class="font-mono text-xs text-ink">NSP</span>.
+          </p>
+        </div>
+
+        <!-- Tabular Metadata Strip -->
+        <div id="meta-strip" class="flex flex-wrap sm:flex-nowrap shrink-0 border border-line rounded-md bg-canvas divide-x divide-line text-left">
+          <div class="px-4 py-2.5 whitespace-nowrap">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Sampel</span>
+            <span class="font-mono text-sm font-semibold text-ink tabular-nums">—</span>
+          </div>
+          <div class="px-4 py-2.5 whitespace-nowrap">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Split (T/V/U)</span>
+            <span class="font-mono text-sm font-semibold text-ink tabular-nums">—</span>
+          </div>
+          <div class="px-4 py-2.5 whitespace-nowrap">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Akurasi Uji</span>
+            <span class="font-mono text-sm font-semibold text-ink tabular-nums">—</span>
+          </div>
+          <div class="px-4 py-2.5 whitespace-nowrap">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">ROC-AUC</span>
+            <span class="font-mono text-sm font-semibold text-clinical tabular-nums">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAZOR-SHARP TAB BAR -->
+    <nav class="border-t border-line bg-white sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6 overflow-x-auto">
+        <button class="tab-btn py-3 text-sm font-semibold border-b-2 border-clinical text-ink whitespace-nowrap transition-colors" data-tab="predict">
+          <span class="font-mono text-[11px] text-muted mr-1.5">01</span>Prediksi Interaktif
+        </button>
+        <button class="tab-btn py-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors" data-tab="eda">
+          <span class="font-mono text-[11px] text-muted mr-1.5">02</span>EDA &amp; Korelasi
+        </button>
+        <button class="tab-btn py-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors" data-tab="preprocess">
+          <span class="font-mono text-[11px] text-muted mr-1.5">03</span>Cleaning &amp; Preprocessing
+        </button>
+        <button class="tab-btn py-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors" data-tab="evaluate">
+          <span class="font-mono text-[11px] text-muted mr-1.5">04</span>Evaluasi, ROC &amp; Overfitting
+        </button>
+        <button class="tab-btn py-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors" data-tab="interpret">
+          <span class="font-mono text-[11px] text-muted mr-1.5">05</span>Interpretasi &amp; Dataset
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
+
+    <!-- ================================================================ -->
+    <!-- TAB 01: PREDIKSI INTERAKTIF -->
+    <!-- ================================================================ -->
+    <section id="tab-predict" class="tab-panel space-y-6">
+      <div class="bg-white border border-line rounded-lg p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-line">
+          <div>
+            <h2 class="text-base font-bold text-ink">Simulasi Prediksi Kondisi Janin</h2>
+            <p class="text-xs text-muted mt-0.5">Muat sampel pasien nyata dari <span class="font-mono">Data_Testing</span> atau ubah parameter klinis secara manual.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted mr-1">Preset:</span>
+            <button type="button" data-preset="Normal" class="px-3 py-1.5 text-xs font-medium rounded-md border border-emerald-300 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 transition">Normal</button>
+            <button type="button" data-preset="Suspect" class="px-3 py-1.5 text-xs font-medium rounded-md border border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100 transition">Suspect</button>
+            <button type="button" data-preset="Pathologic" class="px-3 py-1.5 text-xs font-medium rounded-md border border-red-300 bg-red-50/70 text-red-900 hover:bg-red-100 transition">Pathologic</button>
+            <button type="button" id="btn-reset-median" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line bg-canvas text-ink hover:bg-stone-200/60 transition">Median</button>
+          </div>
+        </div>
+
+        <form id="predict-form" class="mt-5">
+          <div id="feature-inputs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4"></div>
+          <div class="mt-6 pt-5 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p class="text-xs text-muted">Input akan melalui <span class="font-mono text-ink">SimpleImputer(median)</span> → <span class="font-mono text-ink">StandardScaler()</span> → <span class="font-mono text-ink">LogisticRegression</span>.</p>
+            <button type="submit" id="btn-predict" class="px-6 py-2.5 rounded-md bg-clinical hover:bg-clinical-dark text-white font-semibold text-sm transition cursor-pointer">
+              Jalankan Prediksi
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="prediction-result" class="hidden space-y-6">
+        <div id="result-banner" class="rounded-lg p-5 border"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-line rounded-lg p-6">
+            <div class="flex items-baseline justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-ink">Distribusi Probabilitas (Softmax)</h3>
+                <p class="text-xs text-muted mt-0.5">Keluaran probabilistik untuk ketiga kelas NSP.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted">predict_proba()</span>
+            </div>
+            <div class="h-52">
+              <canvas id="chart-prob"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white border border-line rounded-lg p-6">
+            <div class="flex items-baseline justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-ink">Transformasi Preprocessing Input</h3>
+                <p class="text-xs text-muted mt-0.5">Perbandingan nilai asli terhadap nilai terstandardisasi (Z-score).</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted">StandardScaler</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                  <tr>
+                    <th class="py-2 px-3">Fitur</th>
+                    <th class="py-2 px-3 text-right">Nilai Asli</th>
+                    <th class="py-2 px-3 text-right">Z-Score</th>
+                  </tr>
+                </thead>
+                <tbody id="live-prep-body" class="divide-y divide-line tabular-nums font-mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 02: EDA & KORELASI -->
+    <!-- ================================================================ -->
+    <section id="tab-eda" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Apakah distribusi kelas target NSP seimbang?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Jumlah sampel pada setiap kelas kondisi janin dari keseluruhan data bersih.</p>
+          <div class="h-60">
+            <canvas id="chart-class-dist"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-t border-line text-xs text-muted leading-relaxed">
+            <strong class="text-ink">Temuan:</strong> Kelas <span class="font-mono text-ink">Normal</span> mendominasi (~77,9%), sedangkan <span class="font-mono text-ink">Suspect</span> (~13,8%) dan <span class="font-mono text-ink">Pathologic</span> (~8,2%) minoritas. Oleh karena itu, pembagian data menggunakan <em>Stratified Split</em> dan evaluasi wajib menyertakan <strong>Macro F1</strong> serta <strong>ROC-AUC</strong>.
+          </div>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Bagaimana sebaran nilai tiap fitur klinis?</h2>
+              <p class="text-xs text-muted mt-0.5">Histogram distribusi frekuensi untuk melihat kemencengan (<em>skewness</em>).</p>
+            </div>
+            <select id="eda-feature-select" class="font-mono text-xs rounded-md border border-line bg-canvas px-2.5 py-1.5 text-ink focus:outline-none focus:border-clinical"></select>
+          </div>
+          <div class="h-60">
+            <canvas id="chart-feature-hist"></canvas>
+          </div>
+          <p id="eda-feature-note" class="mt-3 pt-3 border-t border-line text-xs text-muted"></p>
+        </div>
+      </div>
+
+      <!-- HEATMAP KORELASI -->
+      <div class="bg-white border border-line rounded-lg p-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Apakah ada multikolinearitas antar 9 fitur klinis?</h2>
+            <p class="text-xs text-muted mt-0.5">Matriks korelasi Pearson antar fitur untuk memeriksa asumsi linearitas &amp; redundansi.</p>
+          </div>
+          <div class="flex items-center gap-4 font-mono text-[11px] text-muted">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0F5C5C]"></span>Negatif (−1)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-canvas border border-line"></span>Netral (0)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#991B1B]"></span>Positif (+1)</span>
+          </div>
+        </div>
+        <div id="corr-heatmap" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- KORELASI TARGET & SCATTER PLOT -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Fitur mana yang paling berkorelasi dengan keparahan janin (NSP)?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Korelasi Pearson tiap fitur terhadap kelas target (1 = Normal → 3 = Pathologic).</p>
+          <div class="h-64">
+            <canvas id="chart-target-corr"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-ink">Bagaimana hubungan &amp; pemisahan kelas pada dua fitur?</h2>
+              <p class="text-xs text-muted mt-0.5">Scatter plot interaktif pasangan fitur berdasarkan kelas NSP.</p>
+            </div>
+            <span id="scatter-corr-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-clinical-soft text-clinical-dark border border-clinical/20 tabular-nums">r = 0.000</span>
+          </div>
+          <div class="flex flex-wrap gap-3 mb-3 text-xs">
+            <label class="flex items-center gap-1.5 text-muted font-medium">
+              Sumbu X:
+              <select id="scatter-x" class="font-mono text-xs rounded-md border border-line bg-canvas px-2 py-1 text-ink"></select>
+            </label>
+            <label class="flex items-center gap-1.5 text-muted font-medium">
+              Sumbu Y:
+              <select id="scatter-y" class="font-mono text-xs rounded-md border border-line bg-canvas px-2 py-1 text-ink"></select>
+            </label>
+          </div>
+          <div class="h-56">
+            <canvas id="chart-scatter-corr"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTLIER -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Seberapa banyak pencilan (outlier) pada tiap fitur?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Persentase nilai di luar rentang IQR [Q1 − 1.5×IQR, Q3 + 1.5×IQR].</p>
+          <div class="h-60">
+            <canvas id="chart-outliers"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Ringkasan Kuartil &amp; Pencilan per Fitur</h2>
+          <p class="text-xs text-muted mt-0.5 mb-3">Nilai ekstrem klinis (seperti <span class="font-mono text-ink">DP</span> atau <span class="font-mono text-ink">Variance</span> tinggi) dipertahankan karena merupakan indikator medis kondisi <em>Pathologic</em>.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                <tr>
+                  <th class="py-2 px-2.5">Fitur</th>
+                  <th class="py-2 px-2.5 text-right">Min</th>
+                  <th class="py-2 px-2.5 text-right">Q1</th>
+                  <th class="py-2 px-2.5 text-right">Median</th>
+                  <th class="py-2 px-2.5 text-right">Q3</th>
+                  <th class="py-2 px-2.5 text-right">Max</th>
+                  <th class="py-2 px-2.5 text-right">Outlier</th>
+                </tr>
+              </thead>
+              <tbody id="outlier-table-body" class="divide-y divide-line font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 03: CLEANING & PREPROCESSING -->
+    <!-- ================================================================ -->
+    <section id="tab-preprocess" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-line rounded-lg p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-line">
+          <div>
+            <h2 class="text-base font-bold text-ink">Pipeline Cleaning, Split 70/15/15 &amp; Scaling</h2>
+            <p class="text-xs text-muted mt-0.5">Dieksekusi langsung dari file mentah <span class="font-mono text-ink">CTG.xls</span> (sheet <span class="font-mono text-ink">Data</span>) tanpa <em>data leakage</em>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-run-prep" class="px-4 py-2 text-xs font-semibold rounded-md bg-clinical hover:bg-clinical-dark text-white transition cursor-pointer">
+              Jalankan Pipeline
+            </button>
+            <a href="/api/download-clean" class="px-4 py-2 text-xs font-semibold rounded-md border border-line bg-canvas hover:bg-stone-200/60 text-ink transition">
+              Unduh CTG_preprocessed.xlsx (4 Sheet)
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 border border-line rounded-md divide-y lg:divide-y-0 lg:divide-x divide-line bg-canvas my-5">
+          <div class="p-4">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Data Mentah</span>
+            <strong id="kpi-raw" class="block font-mono text-xl font-semibold text-ink mt-1 tabular-nums">—</strong>
+          </div>
+          <div class="p-4">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Missing Values</span>
+            <strong id="kpi-null" class="block font-mono text-xl font-semibold text-emerald-800 mt-1 tabular-nums">—</strong>
+          </div>
+          <div class="p-4">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Duplikat Dihapus</span>
+            <strong id="kpi-dup" class="block font-mono text-xl font-semibold text-amber-800 mt-1 tabular-nums">—</strong>
+          </div>
+          <div class="p-4">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-muted">Data Bersih Akhir</span>
+            <strong id="kpi-clean" class="block font-mono text-xl font-semibold text-clinical mt-1 tabular-nums">—</strong>
+          </div>
+        </div>
+
+        <div class="border border-line rounded-md p-4 bg-canvas/60 text-xs text-muted leading-relaxed">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-ink font-semibold mb-2">Dokumentasi Keputusan Pra-pemrosesan</div>
+          <ol class="list-decimal pl-5 space-y-1.5">
+            <li><strong class="text-ink">Pembersihan Struktur Excel:</strong> Mengambil 2.126 rekaman asli dari sheet <span class="font-mono">Data</span> dan membuang baris kosong serta baris ringkasan bawah.</li>
+            <li><strong class="text-ink">Pencegahan Data Leakage:</strong> Membuang kolom <span class="font-mono">CLASS</span> dan indikator diagnosis dokter (<span class="font-mono">A–SUSP</span>) agar label target tidak bocor ke fitur input.</li>
+            <li><strong class="text-ink">Seleksi 9 Fitur Klinis:</strong> Mempertahankan <span class="font-mono">LB, AC, UC, DL, DP, ASTV, MSTV, ALTV, Variance</span> + <span class="font-mono">NSP</span> untuk menekan multikolinearitas fitur histogram.</li>
+            <li><strong class="text-ink">Deduplikasi Sebelum Split:</strong> Menghapus 15 baris identik sebelum pembagian data agar sampel sama tidak muncul di data latih sekaligus uji.</li>
+            <li><strong class="text-ink">Stratified Split (70% Training / 15% Validasi / 15% Testing):</strong> Diekspor ke 4 sheet pada <span class="font-mono">CTG_preprocessed.xlsx</span> (<span class="font-mono">Data_Cleaning</span>, <span class="font-mono">Data_Training</span>, <span class="font-mono">Data_Validasi</span>, <span class="font-mono">Data_Testing</span>). <span class="font-mono">StandardScaler</span> hanya di-<em>fit</em> pada <span class="font-mono">Data_Training</span>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-sm font-bold text-ink mb-3">Statistik Sebelum Scaling (<span class="font-mono font-normal">Data_Training</span>)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                <tr><th class="py-2 px-2.5">Fitur</th><th class="py-2 px-2.5 text-right">Mean</th><th class="py-2 px-2.5 text-right">Std</th><th class="py-2 px-2.5 text-right">Min</th><th class="py-2 px-2.5 text-right">Max</th></tr>
+              </thead>
+              <tbody id="prep-before-stats" class="divide-y divide-line font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-sm font-bold text-ink mb-3">Statistik Sesudah <span class="font-mono font-normal">StandardScaler</span></h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                <tr><th class="py-2 px-2.5">Fitur</th><th class="py-2 px-2.5 text-right">Mean (≈0)</th><th class="py-2 px-2.5 text-right">Std (≈1)</th><th class="py-2 px-2.5 text-right">Min</th><th class="py-2 px-2.5 text-right">Max</th></tr>
+              </thead>
+              <tbody id="prep-after-stats" class="divide-y divide-line font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-sm font-bold text-ink mb-3">Cuplikan Data Latih Asli (6 Baris)</h3>
+          <div class="overflow-x-auto"><table id="prep-before-head" class="w-full text-xs text-left font-mono tabular-nums"></table></div>
+        </div>
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-sm font-bold text-ink mb-3">Cuplikan Data Latih Setelah Scaling (6 Baris)</h3>
+          <div class="overflow-x-auto"><table id="prep-after-head" class="w-full text-xs text-left font-mono tabular-nums"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 04: EVALUASI, ROC & OVERFITTING -->
+    <!-- ================================================================ -->
+    <section id="tab-evaluate" class="tab-panel hidden space-y-6">
+      <div id="eval-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-line rounded-lg bg-white divide-y sm:divide-y-0 sm:divide-x divide-line"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Bagaimana kinerja Logistic Regression dibanding baseline?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Accuracy, Macro F1-Score, dan ROC-AUC pada <span class="font-mono">Data_Testing</span> (15%).</p>
+          <div class="h-64">
+            <canvas id="chart-model-comp"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Tabel Ringkasan Evaluasi &amp; Tuning</h2>
+          <p id="tuning-summary" class="text-xs text-muted mt-1 mb-4"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                <tr>
+                  <th class="py-2.5 px-2.5">Model</th>
+                  <th class="py-2.5 px-2.5 text-right">Acc</th>
+                  <th class="py-2.5 px-2.5 text-right">Prec</th>
+                  <th class="py-2.5 px-2.5 text-right">Rec</th>
+                  <th class="py-2.5 px-2.5 text-right">F1</th>
+                  <th class="py-2.5 px-2.5 text-right">AUC</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-body" class="divide-y divide-line font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Seberapa baik kurva ROC-AUC memisahkan tiap kelas?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Evaluasi One-vs-Rest untuk kelas Normal, Suspect, dan Pathologic.</p>
+          <div class="h-72">
+            <canvas id="chart-roc"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h2 class="text-base font-bold text-ink">Apakah model mengalami overfitting atau underfitting?</h2>
+          <p class="text-xs text-muted mt-0.5 mb-4">Learning Curve Macro F1 pada data latih vs validasi silang (5-Fold CV).</p>
+          <div class="h-72">
+            <canvas id="chart-lc"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-base font-bold text-ink">Di kelas mana kesalahan prediksi paling sering terjadi?</h3>
+          <p class="text-xs text-muted mt-0.5 mb-4">Confusion Matrix Logistic Regression (Tuned) — baris aktual, kolom prediksi.</p>
+          <div id="confusion-matrix" class="flex justify-center"></div>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-6">
+          <h3 class="text-base font-bold text-ink mb-3">Classification Report per Kelas</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+                <tr><th class="py-2.5 px-3">Kelas</th><th class="py-2.5 px-3 text-right">Precision</th><th class="py-2.5 px-3 text-right">Recall</th><th class="py-2.5 px-3 text-right">F1-Score</th><th class="py-2.5 px-3 text-right">Support</th></tr>
+              </thead>
+              <tbody id="class-report-body" class="divide-y divide-line font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+          <div class="mt-5 pt-4 border-t border-line text-xs text-muted leading-relaxed">
+            <span class="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-50 text-red-900 border border-red-200 mr-1.5">Analisis Kesalahan</span>
+            Pada pemantauan janin CTG, <em>False Negative</em> pada kelas <strong class="text-ink">Pathologic</strong> (janin berisiko tinggi diprediksi Normal) memiliki konsekuensi klinis terbesar, sehingga <strong class="text-ink">Recall</strong> dan <strong class="text-ink">ROC-AUC</strong> menjadi fokus evaluasi utama selain akurasi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 05: INTERPRETASI & DATASET -->
+    <!-- ================================================================ -->
+    <section id="tab-interpret" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-line rounded-lg p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Fitur mana yang paling menentukan keputusan Logistic Regression?</h2>
+            <p class="text-xs text-muted mt-0.5">Koefisien fitur terstandardisasi — nilai positif (+) menaikkan log-odds kelas terpilih; negatif (−) menurunkannya.</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-muted font-medium">
+            Kelas:
+            <select id="coef-class-select" class="font-mono text-xs rounded-md border border-line bg-canvas px-2.5 py-1.5 text-ink focus:outline-none focus:border-clinical">
+              <option value="Pathologic">Pathologic (3)</option>
+              <option value="Suspect">Suspect (2)</option>
+              <option value="Normal">Normal (1)</option>
+            </select>
+          </label>
+        </div>
+        <div class="h-72">
+          <canvas id="chart-coef"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white border border-line rounded-lg p-6">
+        <h3 class="text-base font-bold text-ink mb-3">Data Dictionary (9 Fitur Klinis + Target NSP)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="font-mono uppercase text-[11px] text-muted border-b border-line bg-canvas">
+              <tr><th class="py-2.5 px-3">Kolom</th><th class="py-2.5 px-3">Nama Fitur</th><th class="py-2.5 px-3">Satuan</th><th class="py-2.5 px-3">Deskripsi</th></tr>
+            </thead>
+            <tbody id="dict-body" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white border border-line rounded-lg p-6">
+        <h3 class="text-base font-bold text-ink mb-3">Cuplikan Dataset Bersih (<span class="font-mono font-normal text-xs">CTG_preprocessed.xlsx — Sheet Data_Cleaning</span>)</h3>
+        <div class="overflow-x-auto"><table id="dataset-preview" class="w-full text-xs text-left font-mono tabular-nums"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-line py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted">
+      <span class="font-mono text-[11px] uppercase tracking-wider text-ink">Catatan Medis</span>
+      <span>Aplikasi ini dibuat untuk keperluan akademik dan demonstrasi PjBL Machine Learning, bukan sebagai pengganti diagnosis tenaga medis profesional.</span>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
+</html>
