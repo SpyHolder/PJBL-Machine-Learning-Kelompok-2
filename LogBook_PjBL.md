@@ -15,7 +15,7 @@
 
 ## 2. Log Book Per Anggota (Masing-Masing 2 Pertemuan)
 
-### A. Anggota 1 — `[Nama Anggota 1]` (`[NIM]`)
+### A. Anggota 1 — **Muhammad Agus Farhan Talib** (`2401020111`)
 **Peran:** Ketua Kelompok & Lead Pemodelan Logistic Regression
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
@@ -25,7 +25,7 @@
 
 ---
 
-### B. Anggota 2 — `[Nama Anggota 2]` (`[NIM]`)
+### B. Anggota 2 — **Ridho Ramadani E** (`2401020121`)
 **Peran:** Lead Data Cleaning, Seleksi Fitur & Preprocessing
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
@@ -35,7 +35,7 @@
 
 ---
 
-### C. Anggota 3 — `[Nama Anggota 3]` (`[NIM]`)
+### C. Anggota 3 — **Mohd Ikhsan Sadillah** (`2401020133`)
 **Peran:** Lead EDA, Landasan Teori & Laporan
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
@@ -45,7 +45,7 @@
 
 ---
 
-### D. Anggota 4 — `[Nama Anggota 4]` (`[NIM]`)
+### D. Anggota 4 — **Siti Muharramah** (`2401020116`)
 **Peran:** Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
@@ -58,10 +58,10 @@
 ## 3. Rekap Kontribusi Individu (Lampiran C)
 | No | Nama Anggota & NIM | Pertemuan 1 | Pertemuan 2 | Kontribusi (%) | Penilaian Sejawat (1–5) | Tanda Tangan |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | `[Nama Anggota 1]` (`[NIM]`) | Hadir | Hadir | 25% | `[1–5]` | |
-| 2 | `[Nama Anggota 2]` (`[NIM]`) | Hadir | Hadir | 25% | `[1–5]` | |
-| 3 | `[Nama Anggota 3]` (`[NIM]`) | Hadir | Hadir | 25% | `[1–5]` | |
-| 4 | `[Nama Anggota 4]` (`[NIM]`) | Hadir | Hadir | 25% | `[1–5]` | |
+| 1 | Muhammad Agus Farhan Talib (`2401020111`) | Hadir | Hadir | 25% | `[1–5]` | |
+| 2 | Ridho Ramadani E (`2401020121`) | Hadir | Hadir | 25% | `[1–5]` | |
+| 3 | Mohd Ikhsan Sadillah (`2401020133`) | Hadir | Hadir | 25% | `[1–5]` | |
+| 4 | Siti Muharramah (`2401020116`) | Hadir | Hadir | 25% | `[1–5]` | |
 | | **Total** | | | **100%** | | |
 
 *Pernyataan: Data log book dan kontribusi di atas kami isi dengan jujur dan dapat dipertanggungjawabkan.*
