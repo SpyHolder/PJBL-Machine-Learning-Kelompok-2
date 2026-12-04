@@ -5,7 +5,7 @@
 | :--- | :--- |
 | **Mata Kuliah** | Machine Learning |
 | **Dosen Pengampu** | Marisha Pertiwi, S.Tr.Kom., M.Kom. |
-| **Kelas / Kelompok** | `[Isi Kelas]` / Kelompok `[Isi Nomor]` |
+| **Kelas / Kelompok** | C / Kelompok 2|
 | **Judul Proyek** | Implementasi Multinomial Logistic Regression untuk Klasifikasi Kondisi Kesehatan Janin Berdasarkan Data Cardiotocography (CTG) |
 | **Metode Utama** | Klasifikasi — Multinomial Logistic Regression |
 | **Metode Baseline** | DummyClassifier (Most Frequent) & Decision Tree |
