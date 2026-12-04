@@ -16,12 +16,12 @@
 ## 2. Log Book Per Anggota (Masing-Masing 2 Pertemuan)
 
 ### A. Anggota 1 — **Muhammad Agus Farhan Talib** (`2401020111`)
-**Peran:** Ketua Kelompok & Lead Pemodelan Logistic Regression
+**Peran:** Lead Pemodelan Logistic Regression & Hyperparameter Tuning
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota, mengisi & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), serta merancang arsitektur pipeline pemodelan Multinomial Logistic Regression (`SimpleImputer` + `StandardScaler` + `LogisticRegression`) bebas *data leakage*. | Bukti submit Google Form Tahap 0 & rancangan pipeline Logistic Regression | Memastikan metode & dataset unik antarkelompok → memilih dataset medis CTG (UCI) dengan 9 fitur klinis. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Mengimplementasikan pelatihan model utama Logistic Regression (Default & *Hyperparameter Tuning* `C`, `class_weight`, `solver` pada `Data_Validasi`) di `train_model.py`, menyimpan bundle model terlatih (`models/logreg_ctg_bundle.joblib`), serta menyiapkan paket pengumpulan final ke LMS. | `train_model.py`, `models/logreg_ctg_bundle.joblib`, & paket `.zip` LMS | Menjaga proses tuning agar tidak menyentuh data uji → seleksi parameter hanya memakai `Data_Validasi`, lalu *refit* sebelum uji akhir. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Merancang arsitektur pipeline pemodelan Multinomial Logistic Regression (`SimpleImputer` + `StandardScaler` + `LogisticRegression`) bebas *data leakage* serta menyusun ruang pencarian *hyperparameter* (`C`, `class_weight`, `solver`). | Rancangan pipeline & ruang pencarian hyperparameter Logistic Regression | Memastikan penskalaan fitur tidak bocor ke validasi/uji → seluruh langkah dibungkus dalam `sklearn.pipeline.Pipeline`. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Mengimplementasikan pelatihan model utama Logistic Regression (Default & *Hyperparameter Tuning* pada `Data_Validasi`) di `train_model.py`, melakukan *refit* parameter terbaik (`C=0.5`, `lbfgs`), dan menyimpan bundle model terlatih (`models/logreg_ctg_bundle.joblib`). | `train_model.py` & `models/logreg_ctg_bundle.joblib` | Menjaga proses tuning agar tidak menyentuh data uji → seleksi parameter hanya memakai `Data_Validasi`, lalu *refit* sebelum uji akhir. | |
 
 ---
 
@@ -46,12 +46,12 @@
 ---
 
 ### D. Anggota 4 — **Siti Muharramah** (`2401020116`)
-**Peran:** Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
+**Peran:** Ketua Kelompok & Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Merancang skema evaluasi klasifikasi untuk data tidak seimbang (Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC OvR, Confusion Matrix), mengimplementasikan 2 model baseline pembanding (*DummyClassifier Most Frequent* & *DecisionTreeClassifier*), serta menyiapkan repositori GitHub dan struktur backend demo (`server.py`). | Skema evaluasi & baseline pembanding di `train_model.py` + repositori GitHub awal | Akurasi saja tidak cukup pada kelas *imbalanced* (~8,2% *Pathologic*) → menambahkan Macro F1-Score & ROC-AUC One-vs-Rest sebagai metrik kunci. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Melaksanakan pengujian komparatif Logistic Regression vs 2 baseline pada `Data_Testing`, menganalisis **Kurva ROC-AUC**, **Learning Curve** (*overfitting/underfitting*), dan **Error Analysis** (*False Negative Pathologic*), serta mengintegrasikan seluruh visualisasi & demo prediksi ke antarmuka web (`web/index.html`, `web/script.js`), `README.md`, dan `requirements.txt`. | Tabel perbandingan baseline, analisis ROC-AUC & Learning Curve, demo web (`http://127.0.0.1:8080`), `README.md`, & `requirements.txt` | Sempat terjadi error *hover* pada grafik Chart.js v4 akibat penimpaan `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), merancang skema evaluasi klasifikasi untuk data tidak seimbang (Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC OvR, Confusion Matrix), mengimplementasikan 2 baseline pembanding (*DummyClassifier* & *DecisionTreeClassifier*), serta menyiapkan repo GitHub & backend `server.py`. | Bukti submit Google Form Tahap 0, skema evaluasi & baseline di `train_model.py`, serta repo GitHub | Akurasi saja tidak cukup pada kelas *imbalanced* (~8,2% *Pathologic*) → menambahkan Macro F1-Score & ROC-AUC One-vs-Rest sebagai metrik kunci. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Melaksanakan pengujian komparatif Logistic Regression vs 2 baseline pada `Data_Testing`, menganalisis **Kurva ROC-AUC**, **Learning Curve** (*overfitting/underfitting*), dan **Error Analysis** (*False Negative Pathologic*), mengintegrasikan visualisasi ke demo web (`web/index.html`, `web/script.js`), `README.md`, `requirements.txt`, serta mengoordinasikan pengumpulan paket `.zip` final ke LMS. | Tabel perbandingan baseline, analisis ROC-AUC & Learning Curve, demo web (`http://127.0.0.1:8080`), `README.md`, & paket `.zip` LMS | Sempat terjadi error *hover* pada grafik Chart.js v4 akibat penimpaan `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
 
 ---
 

@@ -19,10 +19,10 @@
 
 | No | Nama Anggota | NIM | Peran Utama |
 | :-: | :--- | :---: | :--- |
-| 1 | **Muhammad Agus Farhan Talib** | `2401020111` | Ketua Kelompok & Lead Pemodelan Logistic Regression |
-| 2 | **Ridho Ramadani E** | `2401020121` | Lead Data Cleaning, Seleksi Fitur & Preprocessing |
-| 3 | **Mohd Ikhsan Sadillah** | `2401020133` | Lead EDA, Landasan Teori, Interpretasi & Laporan |
-| 4 | **Siti Muharramah** | `2401020116` | Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web |
+| 1 | **Siti Muharramah** *(Ketua)* | `2401020116` | Ketua Kelompok & Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web |
+| 2 | **Muhammad Agus Farhan Talib** | `2401020111` | Lead Pemodelan Logistic Regression & Hyperparameter Tuning |
+| 3 | **Ridho Ramadani E** | `2401020121` | Lead Data Cleaning, Seleksi Fitur & Preprocessing |
+| 4 | **Mohd Ikhsan Sadillah** | `2401020133` | Lead EDA, Landasan Teori, Interpretasi & Laporan |
 
 ---
 
