@@ -16,22 +16,22 @@
 ## 2. Log Book Per Anggota (Masing-Masing 2 Pertemuan)
 
 ### A. Anggota 1 — `[Nama Anggota 1]` (`[NIM]`)
-**Peran:** Ketua Kelompok & Lead Pemodelan / Evaluasi
+**Peran:** Ketua Kelompok & Lead Pemodelan Logistic Regression
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota, mengisi & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), merancang skema split 70/15/15 dan validasi bebas *data leakage*, serta menentukan 2 model baseline pembanding (*DummyClassifier* & *Decision Tree*). | Bukti submit Google Form Tahap 0 & rancangan skema pemodelan | Memastikan metode & dataset tidak sama dengan kelompok lain → diselesaikan dengan memilih dataset medis CTG (UCI). | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Mengimplementasikan `train_model.py` (pelatihan Logistic Regression Default & Tuned pada `Data_Validasi` serta 2 baseline), mengevaluasi hasil akhir pada `Data_Testing` (Akurasi, Precision, Recall, Macro F1, ROC-AUC OvR, Confusion Matrix, Learning Curve), dan menyiapkan paket pengumpulan LMS. | `train_model.py`, `models/logreg_ctg_bundle.joblib`, tabel evaluasi & paket `.zip` LMS | Kelas *Pathologic* hanya ~8,2% sehingga akurasi saja menipu → diselesaikan dengan menambahkan metrik Macro F1 & ROC-AUC. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Mengoordinasikan pembagian tugas 4 anggota, mengisi & mengirim Formulir Pendaftaran Metode + Dataset (Lampiran A), serta merancang arsitektur pipeline pemodelan Multinomial Logistic Regression (`SimpleImputer` + `StandardScaler` + `LogisticRegression`) bebas *data leakage*. | Bukti submit Google Form Tahap 0 & rancangan pipeline Logistic Regression | Memastikan metode & dataset unik antarkelompok → memilih dataset medis CTG (UCI) dengan 9 fitur klinis. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Mengimplementasikan pelatihan model utama Logistic Regression (Default & *Hyperparameter Tuning* `C`, `class_weight`, `solver` pada `Data_Validasi`) di `train_model.py`, menyimpan bundle model terlatih (`models/logreg_ctg_bundle.joblib`), serta menyiapkan paket pengumpulan final ke LMS. | `train_model.py`, `models/logreg_ctg_bundle.joblib`, & paket `.zip` LMS | Menjaga proses tuning agar tidak menyentuh data uji → seleksi parameter hanya memakai `Data_Validasi`, lalu *refit* sebelum uji akhir. | |
 
 ---
 
 ### B. Anggota 2 — `[Nama Anggota 2]` (`[NIM]`)
-**Peran:** Lead Data Cleaning & Preprocessing
+**Peran:** Lead Data Cleaning, Seleksi Fitur & Preprocessing
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Mengunduh & memverifikasi dataset mentah `CTG.xls` (UCI), menganalisis struktur 46 kolom pada sheet `Data`, menulis `preprocessing_ctg.py` untuk membuang baris ringkasan, kolom kosong, kolom diagnosis (`CLASS`, `A–SUSP`) agar bebas *data leakage*, menyeleksi 9 fitur klinis utama, menghapus 15 duplikat, serta melakukan *stratified split* 70/15/15. | `preprocessing_ctg.py` & `CTG_preprocessed.xlsx` (4 sheet: `Data_Cleaning`, `Data_Training`, `Data_Validasi`, `Data_Testing`) | Struktur Excel mentah memiliki baris kosong & kolom label ganda → dibersihkan dengan mengambil 2.126 baris asli & membuang kolom non-fitur. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Mengintegrasikan 4 sheet `CTG_preprocessed.xlsx` ke `train_model.py` dan backend `server.py`, memverifikasi pipeline `SimpleImputer(median)` + `StandardScaler()` (di-`fit` hanya pada `Data_Training` sehingga mean ≈ 0 dan std ≈ 1), serta menyusun *data dictionary* lengkap untuk laporan. | Verifikasi pipeline bebas *data leakage* & tabel *data dictionary* 9 fitur + target `NSP` | Perbedaan skala fitur sangat besar (`LB` ratusan vs `AC` desimal kecil) → diselesaikan dengan `StandardScaler` di dalam `Pipeline`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Mengunduh & memverifikasi dataset mentah `CTG.xls` (UCI), menganalisis struktur 46 kolom pada sheet `Data`, menulis `preprocessing_ctg.py` untuk membuang baris ringkasan, kolom kosong, dan kolom label diagnosis (`CLASS`, `A–SUSP`) guna mencegah *data leakage*, menyeleksi 9 fitur klinis utama, menghapus 15 duplikat, serta melakukan *stratified split* 70/15/15. | `preprocessing_ctg.py` & `CTG_preprocessed.xlsx` (4 sheet: `Data_Cleaning`, `Data_Training`, `Data_Validasi`, `Data_Testing`) | Struktur Excel mentah memiliki baris kosong & kolom label ganda → dibersihkan dengan mengambil 2.126 rekaman asli & membuang kolom non-fitur. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Mengintegrasikan 4 sheet `CTG_preprocessed.xlsx` ke `train_model.py` dan backend `server.py`, memverifikasi `SimpleImputer(median)` + `StandardScaler()` (di-`fit` hanya pada `Data_Training` sehingga mean ≈ 0, std ≈ 1), serta menyusun *data dictionary* lengkap untuk laporan. | Verifikasi pipeline bebas *data leakage* & tabel *data dictionary* 9 fitur + target `NSP` | Perbedaan skala fitur sangat besar (`LB` ratusan vs `AC` desimal kecil) → diselesaikan dengan `StandardScaler` di dalam `Pipeline`. | |
 
 ---
 
@@ -40,18 +40,18 @@
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Merumuskan latar belakang, rumusan masalah, tujuan, dan landasan teori Multinomial Logistic Regression (fungsi Softmax, log-loss, asumsi multikolinearitas, hyperparameter), serta melakukan EDA (distribusi *class imbalance*, histogram fitur, heatmap korelasi Pearson, korelasi terhadap target `NSP`, dan deteksi outlier IQR). | Draf Bab 1–3 Laporan (Pendahuluan, Landasan Teori, & EDA) + catatan keputusan pra-pemrosesan | Terdeteksi outlier cukup tinggi pada fitur klinis seperti `DP` dan `Variance` → dipertahankan dengan alasan medis karena menjadi sinyal kondisi *Pathologic*. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Menulis pembahasan hasil evaluasi & perbandingan baseline, analisis kesalahan medis (*False Negative* pada kelas *Pathologic*), interpretasi koefisien fitur, kesimpulan & saran, memformat daftar pustaka (APA), serta melengkapi Lampiran B (Pernyataan Penggunaan AI) dan Lampiran C (Kontribusi). | Laporan Proyek Final PDF (12–20 halaman), Lampiran B & Lampiran C | Menjaga seluruh sitasi & angka sesuai eksperimen nyata → diverifikasi silang langsung dengan output `train_model.py`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Merumuskan latar belakang, rumusan masalah, tujuan, dan landasan teori Multinomial Logistic Regression (fungsi Softmax, log-loss, asumsi multikolinearitas, hyperparameter), serta melakukan EDA lengkap (distribusi *class imbalance*, histogram fitur, heatmap korelasi Pearson, korelasi terhadap target `NSP`, dan deteksi outlier IQR). | Draf Bab 1–3 Laporan (Pendahuluan, Landasan Teori, & EDA) + catatan keputusan pra-pemrosesan | Terdeteksi outlier tinggi pada fitur klinis seperti `DP` dan `Variance` → dipertahankan dengan alasan medis karena menjadi sinyal kondisi *Pathologic*. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Menganalisis interpretasi koefisien fitur Logistic Regression per kelas (`Normal`, `Suspect`, `Pathologic`), menyusun & memfinalisasi Laporan Proyek lengkap (12–20 halaman, sitasi APA), serta melengkapi Lampiran B (Pernyataan Penggunaan AI) dan Lampiran C (Kontribusi). | Laporan Proyek Final PDF (12–20 halaman), Lampiran B & Lampiran C | Menjaga seluruh sitasi & angka sesuai eksperimen nyata → diverifikasi silang langsung dengan output `train_model.py`. | |
 
 ---
 
 ### D. Anggota 4 — `[Nama Anggota 4]` (`[NIM]`)
-**Peran:** Lead Demo Web, Dokumentasi Teknis & Presentasi
+**Peran:** Lead Evaluasi Model, Baseline Pembanding & Integrasi Demo Web
 
 | Pertemuan | Tanggal | Uraian Kegiatan yang Dikerjakan | Luaran / Bukti Progres | Kendala & Solusi | Paraf |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **Pertemuan 1** | `[tgl/bln/thn]` | Merancang arsitektur demo web tanpa Streamlit menggunakan backend Python (`server.py`) dan antarmuka Tailwind CSS + Chart.js (`web/index.html`, `web/script.js`), membangun tab Prediksi Interaktif, EDA & Korelasi, serta pipeline Cleaning & Preprocessing *live*. | Prototype web demo lokal (`http://127.0.0.1:8080`) & inisialisasi repo GitHub/GitLab | Menjaga agar tampilan rapi dan mudah dipahami saat presentasi → diterapkan desain klinis bersih (*anti-slop*) dan grafik interaktif. | |
-| **Pertemuan 2** | `[tgl/bln/thn]` | Melengkapi tab Evaluasi (Perbandingan Baseline, Kurva ROC-AUC, Learning Curve, Confusion Matrix) & tab Interpretasi Koefisien, memperbaiki interaksi *hover* tooltip Chart.js, menambahkan tombol unduh `CTG_preprocessed.xlsx`, menulis `README.md` & `requirements.txt`, merapikan folder proyek, serta menyusun slide presentasi & uji demo langsung. | Website final terverifikasi, folder `PJBL_ML_LogisticRegression_CTG`, `README.md`, `requirements.txt`, & slide presentasi | Sempat terjadi error *hover* Chart.js v4 akibat penimpaan objek `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
+| **Pertemuan 1** | `[tgl/bln/thn]` | Merancang skema evaluasi klasifikasi untuk data tidak seimbang (Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC OvR, Confusion Matrix), mengimplementasikan 2 model baseline pembanding (*DummyClassifier Most Frequent* & *DecisionTreeClassifier*), serta menyiapkan repositori GitHub dan struktur backend demo (`server.py`). | Skema evaluasi & baseline pembanding di `train_model.py` + repositori GitHub awal | Akurasi saja tidak cukup pada kelas *imbalanced* (~8,2% *Pathologic*) → menambahkan Macro F1-Score & ROC-AUC One-vs-Rest sebagai metrik kunci. | |
+| **Pertemuan 2** | `[tgl/bln/thn]` | Melaksanakan pengujian komparatif Logistic Regression vs 2 baseline pada `Data_Testing`, menganalisis **Kurva ROC-AUC**, **Learning Curve** (*overfitting/underfitting*), dan **Error Analysis** (*False Negative Pathologic*), serta mengintegrasikan seluruh visualisasi & demo prediksi ke antarmuka web (`web/index.html`, `web/script.js`), `README.md`, dan `requirements.txt`. | Tabel perbandingan baseline, analisis ROC-AUC & Learning Curve, demo web (`http://127.0.0.1:8080`), `README.md`, & `requirements.txt` | Sempat terjadi error *hover* pada grafik Chart.js v4 akibat penimpaan `Chart.defaults` → diselesaikan dengan mutasi properti aman & `Cache-Control: no-store`. | |
 
 ---
 
